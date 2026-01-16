@@ -1,0 +1,1412 @@
+/* Code Analyzer Viewer - VS Code Style */
+
+:root {
+    /* VS Code Dark+ Theme Colors */
+    --bg-editor: #1e1e1e;
+    --bg-sidebar: #252526;
+    --bg-panel: #1e1e1e;
+    --bg-titlebar: #3c3c3c;
+    --bg-input: #3c3c3c;
+    --bg-hover: #2a2d2e;
+    --bg-selected: #094771;
+    --bg-highlight: #264f78;
+
+    --border-color: #474747;
+    --border-active: #007acc;
+
+    --text-primary: #d4d4d4;
+    --text-secondary: #858585;
+    --text-inactive: #6e6e6e;
+    --text-white: #ffffff;
+
+    /* Syntax Colors */
+    --syntax-keyword: #569cd6;
+    --syntax-function: #dcdcaa;
+    --syntax-string: #ce9178;
+    --syntax-number: #b5cea8;
+    --syntax-comment: #6a9955;
+    --syntax-type: #4ec9b0;
+    --syntax-variable: #9cdcfe;
+    --syntax-class: #4ec9b0;
+
+    /* Accent Colors */
+    --accent-blue: #007acc;
+    --accent-blue-light: #3794ff;
+    --accent-green: #4ec9b0;
+    --accent-yellow: #dcdcaa;
+    --accent-orange: #ce9178;
+    --accent-red: #f14c4c;
+    --accent-purple: #c586c0;
+
+    /* UI Colors */
+    --scrollbar-bg: #1e1e1e;
+    --scrollbar-thumb: #424242;
+    --scrollbar-thumb-hover: #4f4f4f;
+
+    --line-number-fg: #858585;
+    --line-number-active: #c6c6c6;
+    --line-highlight-bg: rgba(255, 255, 255, 0.04);
+    --line-selected-bg: rgba(0, 122, 204, 0.3);
+
+    /* Spacing */
+    --spacing-xs: 4px;
+    --spacing-sm: 8px;
+    --spacing-md: 12px;
+    --spacing-lg: 16px;
+    --spacing-xl: 20px;
+
+    /* Font */
+    --font-ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+    --font-code: 'Cascadia Code', 'Fira Code', 'JetBrains Mono', Consolas, 'Courier New', monospace;
+    --font-size-code: 13px;
+    --font-size-ui: 13px;
+    --line-height-code: 20px;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: var(--font-ui);
+    font-size: var(--font-size-ui);
+    background-color: var(--bg-editor);
+    color: var(--text-primary);
+    height: 100vh;
+    overflow: hidden;
+}
+
+.container {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    max-height: 100vh;
+    overflow: hidden;
+}
+
+/* ==================== Header / Title Bar ==================== */
+.header {
+    background-color: var(--bg-titlebar);
+    padding: var(--spacing-xs) var(--spacing-lg);
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-lg);
+    border-bottom: 1px solid var(--border-color);
+    height: 40px;
+    flex-shrink: 0;
+}
+
+.header h1 {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--text-white);
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+}
+
+.header h1::before {
+    content: '';
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    background: linear-gradient(135deg, var(--accent-blue) 0%, var(--accent-purple) 100%);
+    border-radius: 3px;
+}
+
+.project-selector {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    flex: 1;
+}
+
+.project-selector input {
+    flex: 1;
+    max-width: 500px;
+    padding: 6px 12px;
+    background-color: var(--bg-input);
+    border: 1px solid transparent;
+    border-radius: 4px;
+    color: var(--text-primary);
+    font-size: var(--font-size-ui);
+    font-family: var(--font-ui);
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.project-selector input:focus {
+    outline: none;
+    border-color: var(--accent-blue);
+    box-shadow: 0 0 0 1px var(--accent-blue);
+}
+
+.project-selector input::placeholder {
+    color: var(--text-inactive);
+}
+
+.status {
+    font-size: 12px;
+    color: var(--text-secondary);
+    padding: 4px 8px;
+    border-radius: 3px;
+}
+
+.status.success {
+    color: var(--accent-green);
+    background-color: rgba(78, 201, 176, 0.1);
+}
+
+.status.error {
+    color: var(--accent-red);
+    background-color: rgba(241, 76, 76, 0.1);
+}
+
+/* ==================== Buttons ==================== */
+.btn {
+    padding: 6px 14px;
+    background-color: transparent;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    color: var(--text-primary);
+    cursor: pointer;
+    font-size: 12px;
+    font-family: var(--font-ui);
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.btn:hover {
+    background-color: var(--bg-hover);
+    border-color: var(--text-secondary);
+}
+
+.btn-primary {
+    background-color: var(--accent-blue);
+    border-color: var(--accent-blue);
+    color: var(--text-white);
+}
+
+.btn-primary:hover {
+    background-color: var(--accent-blue-light);
+    border-color: var(--accent-blue-light);
+}
+
+.btn-sm {
+    padding: 4px 10px;
+    font-size: 11px;
+}
+
+/* ==================== Main Content ==================== */
+.main-content {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+    min-height: 0; /* Flexbox 자식이 부모를 넘지 않도록 */
+}
+
+/* ==================== Sidebar ==================== */
+.sidebar {
+    width: 240px;
+    min-width: 180px;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--bg-sidebar);
+    border-right: 1px solid var(--border-color);
+    flex-shrink: 0;
+    overflow: hidden;
+}
+
+/* ==================== Panels ==================== */
+.panel {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    overflow: hidden;
+    min-height: 0;
+}
+
+.sidebar .panel:first-child {
+    flex: 1.2;
+}
+
+.sidebar .panel:last-child {
+    border-top: 1px solid var(--border-color);
+}
+
+.panel-header {
+    padding: var(--spacing-xs) var(--spacing-md);
+    background-color: var(--bg-sidebar);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+    height: 30px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.panel-header h3 {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-secondary);
+}
+
+.panel-content {
+    flex: 1;
+    overflow: auto;
+    padding: var(--spacing-xs);
+    min-height: 0;
+}
+
+.panel-footer {
+    padding: var(--spacing-xs) var(--spacing-md);
+    background-color: var(--bg-sidebar);
+    border-top: 1px solid var(--border-color);
+    font-size: 11px;
+    color: var(--text-secondary);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 24px;
+    flex-shrink: 0;
+}
+
+/* ==================== File Tree ==================== */
+.file-tree {
+    font-size: 13px;
+}
+
+.tree-item {
+    display: flex;
+    align-items: center;
+    padding: 4px 8px;
+    cursor: pointer;
+    border-radius: 3px;
+    margin: 1px 2px;
+    transition: background-color 0.1s;
+}
+
+.tree-item:hover {
+    background-color: var(--bg-hover);
+}
+
+.tree-item.selected {
+    background-color: var(--bg-selected);
+    color: var(--text-white);
+}
+
+.tree-item .icon {
+    margin-right: 6px;
+    width: 16px;
+    font-size: 14px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+.tree-item .name {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tree-item[data-type="directory"] .name {
+    color: var(--text-primary);
+}
+
+.tree-item[data-type="file"] .name {
+    color: var(--text-secondary);
+}
+
+.tree-item[data-type="file"]:hover .name,
+.tree-item[data-type="file"].selected .name {
+    color: var(--text-primary);
+}
+
+.tree-children {
+    margin-left: 12px;
+    padding-left: 8px;
+    border-left: 1px solid var(--border-color);
+}
+
+/* ==================== Tabs ==================== */
+.tabs {
+    display: flex;
+    gap: 2px;
+}
+
+.tab {
+    padding: 4px 10px;
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+    font-size: 11px;
+    font-family: var(--font-ui);
+    border-radius: 3px;
+    transition: all 0.15s;
+}
+
+.tab:hover {
+    color: var(--text-primary);
+    background-color: var(--bg-hover);
+}
+
+.tab.active {
+    background-color: var(--accent-blue);
+    color: var(--text-white);
+}
+
+/* ==================== Analysis List ==================== */
+.analysis-list {
+    display: none;
+}
+
+.analysis-list.active {
+    display: block;
+}
+
+/* Outline 아이템 (한 줄 형식) */
+.outline-item {
+    display: flex;
+    align-items: center;
+    padding: 3px 8px;
+    cursor: pointer;
+    border-radius: 3px;
+    margin: 1px 0;
+    font-family: var(--font-code);
+    font-size: 12px;
+    transition: background-color 0.1s;
+}
+
+.outline-item:hover {
+    background-color: var(--bg-hover);
+}
+
+.outline-item.selected {
+    background-color: var(--bg-selected);
+}
+
+.outline-idx {
+    color: var(--text-inactive);
+    min-width: 24px;
+    font-size: 10px;
+}
+
+.outline-line {
+    color: var(--accent-blue);
+    min-width: 36px;
+    text-align: right;
+    margin-right: 8px;
+    font-size: 11px;
+}
+
+.outline-name {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.outline-name.func-name {
+    color: var(--syntax-function);
+}
+
+.outline-name.var-name {
+    color: var(--syntax-variable);
+}
+
+/* 정의/선언 구분 스타일 */
+.outline-item.func-def .outline-name {
+    color: var(--syntax-function);
+}
+
+.outline-item.func-decl .outline-name {
+    color: var(--text-secondary);
+    font-style: italic;
+}
+
+.outline-item.func-decl {
+    opacity: 0.7;
+}
+
+/* 선언 아이콘 */
+.decl-icon {
+    font-size: 9px;
+    color: var(--accent-orange);
+    background-color: rgba(206, 145, 120, 0.2);
+    padding: 1px 4px;
+    border-radius: 2px;
+    margin-left: 6px;
+    font-style: normal;
+}
+
+/* 스코프 아이콘 */
+.scope-icon {
+    font-size: 9px;
+    color: var(--accent-purple);
+    background-color: rgba(197, 134, 192, 0.2);
+    padding: 1px 4px;
+    border-radius: 2px;
+    margin-left: 6px;
+}
+
+/* 기존 analysis-item 스타일 (분석 결과 패널용) */
+.analysis-item {
+    padding: var(--spacing-sm) var(--spacing-md);
+    border-radius: 4px;
+    cursor: pointer;
+    margin: 4px 0;
+    background-color: rgba(255,255,255,0.02);
+    border-left: 3px solid transparent;
+    transition: all 0.15s;
+}
+
+.analysis-item:hover {
+    background-color: var(--bg-hover);
+}
+
+.analysis-item.selected {
+    background-color: var(--bg-highlight);
+    border-left-color: var(--accent-blue);
+}
+
+.analysis-item .name {
+    font-weight: 500;
+    color: var(--syntax-function);
+    font-size: 13px;
+    font-family: var(--font-code);
+}
+
+.analysis-item .info {
+    font-size: 11px;
+    color: var(--text-inactive);
+    margin-top: 3px;
+    font-family: var(--font-code);
+}
+
+.analysis-item .summary {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-top: 4px;
+    line-height: 1.4;
+}
+
+/* ==================== Code Section ==================== */
+.code-section {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 300px;
+    background-color: var(--bg-editor);
+    overflow: hidden;
+    min-height: 0;
+}
+
+.code-section .panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-height: 0;
+}
+
+.code-section .panel-header {
+    background-color: var(--bg-sidebar);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.code-section .panel-header h3 {
+    font-size: 13px;
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--text-primary);
+    font-family: var(--font-code);
+}
+
+.code-section .toolbar {
+    display: flex;
+    gap: 6px;
+}
+
+/* ==================== Code Container ==================== */
+.code-container {
+    display: flex;
+    font-family: var(--font-code);
+    font-size: var(--font-size-code);
+    line-height: var(--line-height-code);
+    overflow: auto;
+    background-color: var(--bg-editor);
+    flex: 1;
+}
+
+.line-numbers {
+    padding: var(--spacing-md) 0;
+    text-align: right;
+    color: var(--line-number-fg);
+    user-select: none;
+    background-color: var(--bg-editor);
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    min-width: 50px;
+}
+
+.line-numbers .line-num {
+    display: block;
+    cursor: pointer;
+    padding: 0 var(--spacing-md);
+    height: var(--line-height-code);
+    line-height: var(--line-height-code);
+    transition: all 0.1s;
+}
+
+.line-numbers .line-num:hover {
+    background-color: var(--line-highlight-bg);
+    color: var(--line-number-active);
+}
+
+.line-numbers .line-num.selected {
+    background-color: var(--line-selected-bg);
+    color: var(--text-white);
+}
+
+/* ==================== Code Viewer ==================== */
+.code-viewer {
+    flex: 1;
+    margin: 0;
+    padding: var(--spacing-md) var(--spacing-lg);
+    overflow: visible;
+    background: transparent;
+}
+
+.code-viewer code {
+    display: block;
+    background: transparent !important;
+}
+
+.code-viewer .code-line {
+    display: block;
+    height: var(--line-height-code);
+    line-height: var(--line-height-code);
+    padding: 0 4px;
+    margin: 0 -4px;
+    border-radius: 2px;
+    transition: background-color 0.1s;
+    position: relative;
+}
+
+.code-viewer .code-line:hover {
+    background-color: var(--line-highlight-bg);
+}
+
+.code-viewer .code-line.selected {
+    background-color: var(--line-selected-bg);
+}
+
+/* 라인 이동 시 하이라이트 플래시 효과 */
+@keyframes flash-highlight {
+    0% { background-color: rgba(255, 213, 0, 0.4); }
+    50% { background-color: rgba(255, 213, 0, 0.2); }
+    100% { background-color: transparent; }
+}
+
+.code-viewer .code-line.highlight-flash {
+    animation: flash-highlight 1.5s ease-out;
+}
+
+.line-numbers .line-num.highlight-flash {
+    animation: flash-highlight 1.5s ease-out;
+}
+
+/* Minimap simulation - right border glow */
+.code-section .panel-content {
+    position: relative;
+    flex: 1;
+    overflow: auto;
+    min-height: 0;
+}
+
+.code-section .panel-content::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: linear-gradient(to right, transparent, rgba(0,0,0,0.3));
+    pointer-events: none;
+}
+
+/* ==================== Analysis Panel ==================== */
+.analysis-panel {
+    width: 420px;
+    min-width: 320px;
+    border-left: 1px solid var(--border-color);
+    background-color: var(--bg-sidebar);
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.analysis-panel .panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.analysis-panel .panel-header {
+    justify-content: space-between;
+}
+
+.analysis-panel .panel-content {
+    flex: 1;
+    overflow: auto;
+}
+
+.analysis-result {
+    font-size: 13px;
+}
+
+.analysis-result .placeholder {
+    color: var(--text-inactive);
+    text-align: center;
+    padding: 40px 20px;
+    font-style: italic;
+}
+
+/* Section Headers */
+.analysis-result h4 {
+    color: var(--text-secondary);
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin: var(--spacing-sm) 0 var(--spacing-xs) 0;
+    padding: var(--spacing-xs) 0;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+}
+
+.analysis-result h4:first-child {
+    margin-top: 0;
+}
+
+/* 섹션 헤더 폴딩 가능 */
+.analysis-result .section-header.collapsible {
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 0.15s;
+    padding: var(--spacing-xs) var(--spacing-sm);
+    margin-left: calc(-1 * var(--spacing-sm));
+    margin-right: calc(-1 * var(--spacing-sm));
+    border-radius: 3px;
+}
+
+.analysis-result .section-header.collapsible:hover {
+    background-color: var(--bg-hover);
+}
+
+.analysis-result .section-header.collapsible .fa-chevron-down,
+.analysis-result .section-header.collapsible .fa-chevron-right {
+    font-size: 10px;
+    color: var(--text-inactive);
+    transition: transform 0.2s;
+    width: 10px;
+    margin-right: 4px;
+    flex-shrink: 0;
+}
+
+.analysis-result .section-header.collapsed {
+    margin-bottom: var(--spacing-xs);
+    border-bottom-color: transparent;
+}
+
+/* 섹션 컨테이너 */
+.analysis-result .section-group {
+    margin-bottom: var(--spacing-sm);
+}
+
+/* Field Styles */
+.analysis-result .field {
+    margin: 3px 0;
+    background-color: rgba(0,0,0,0.2);
+    border-radius: 3px;
+    padding: 4px 8px;
+    border-left: 2px solid var(--accent-blue);
+}
+
+.analysis-result .field-label {
+    color: var(--text-inactive);
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    display: block;
+    margin-bottom: 2px;
+}
+
+.analysis-result .field-value {
+    color: var(--text-primary);
+    font-family: var(--font-code);
+    font-size: 11px;
+    word-break: break-all;
+    line-height: 1.4;
+}
+
+.analysis-result .field-value.highlight {
+    color: var(--syntax-function);
+    font-weight: 500;
+}
+
+/* Flow List - 하나의 박스로 표시 */
+.analysis-result .flow-list {
+    list-style: none;
+    padding: 6px 8px;
+    margin: 0;
+    background-color: rgba(0,0,0,0.2);
+    border-radius: 3px;
+    border-left: 2px solid var(--accent-purple);
+}
+
+.analysis-result .flow-list li {
+    padding: 3px 6px;
+    font-size: 11px;
+    color: var(--text-primary);
+    line-height: 1.5;
+    border-radius: 2px;
+    transition: background-color 0.1s;
+}
+
+.analysis-result .flow-list li:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+/* Variable Card in Result */
+.analysis-result .var-list {
+    margin: 0;
+}
+
+.analysis-result .analysis-item {
+    margin: 3px 0;
+    padding: 6px 8px;
+    background: rgba(0,0,0,0.2);
+    border-radius: 3px;
+    border-left: 2px solid var(--syntax-type);
+}
+
+.analysis-result .analysis-item .name {
+    font-size: 12px;
+}
+
+.analysis-result .analysis-item .info {
+    font-size: 10px;
+    margin-top: 2px;
+}
+
+.analysis-result .analysis-item .summary {
+    font-size: 11px;
+    margin-top: 3px;
+}
+
+/* ==================== Modal ==================== */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(4px);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+}
+
+.modal.show {
+    display: flex;
+}
+
+.modal-content {
+    background-color: var(--bg-sidebar);
+    border-radius: 8px;
+    width: 520px;
+    max-width: 90%;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+    border: 1px solid var(--border-color);
+    overflow: hidden;
+}
+
+.modal-header {
+    padding: var(--spacing-md) var(--spacing-lg);
+    background-color: var(--bg-titlebar);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-header h3 {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-white);
+}
+
+.modal-body {
+    padding: var(--spacing-lg);
+}
+
+.modal-body p {
+    color: var(--text-secondary);
+    margin-bottom: var(--spacing-md);
+    font-size: 13px;
+}
+
+.modal-footer {
+    padding: var(--spacing-md) var(--spacing-lg);
+    background-color: rgba(0,0,0,0.2);
+    text-align: right;
+}
+
+.close-modal {
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+    font-size: 16px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    transition: all 0.15s;
+}
+
+.close-modal:hover {
+    color: var(--text-white);
+    background-color: rgba(255,255,255,0.1);
+}
+
+.command-list {
+    background-color: var(--bg-editor);
+    padding: var(--spacing-md);
+    border-radius: 6px;
+    font-family: var(--font-code);
+    font-size: 13px;
+    border: 1px solid var(--border-color);
+}
+
+.command-list .command {
+    padding: var(--spacing-sm) 0;
+    color: var(--accent-green);
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.command-list .command:last-child {
+    border-bottom: none;
+}
+
+.command-list .command::before {
+    content: '$ ';
+    color: var(--text-inactive);
+}
+
+/* ==================== Scrollbar ==================== */
+::-webkit-scrollbar {
+    width: 14px;
+    height: 14px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--scrollbar-bg);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 7px;
+    border: 3px solid var(--scrollbar-bg);
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--scrollbar-thumb-hover);
+}
+
+::-webkit-scrollbar-corner {
+    background: var(--scrollbar-bg);
+}
+
+/* ==================== Placeholder Text ==================== */
+.placeholder {
+    color: var(--text-inactive);
+    font-style: italic;
+    padding: var(--spacing-lg);
+    text-align: center;
+}
+
+/* ==================== Activity Bar (Left Icon Strip) ==================== */
+/* Add visual separation like VS Code activity bar */
+.sidebar::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 48px;
+    bottom: 0;
+    width: 3px;
+    background: linear-gradient(to bottom, var(--accent-blue), var(--accent-purple));
+    opacity: 0.6;
+}
+
+/* ==================== Responsive ==================== */
+@media (max-width: 1200px) {
+    .analysis-panel {
+        width: 320px;
+    }
+}
+
+@media (max-width: 900px) {
+    .sidebar {
+        width: 220px;
+    }
+
+    .analysis-panel {
+        display: none;
+    }
+}
+
+/* ==================== Syntax Highlighting Override ==================== */
+.hljs {
+    background: transparent !important;
+    padding: 0 !important;
+}
+
+/* Custom highlight.js overrides for VS Code feel */
+.hljs-keyword {
+    color: var(--syntax-keyword) !important;
+}
+
+.hljs-function {
+    color: var(--syntax-function) !important;
+}
+
+.hljs-string {
+    color: var(--syntax-string) !important;
+}
+
+.hljs-number {
+    color: var(--syntax-number) !important;
+}
+
+.hljs-comment {
+    color: var(--syntax-comment) !important;
+    font-style: italic;
+}
+
+.hljs-type,
+.hljs-built_in {
+    color: var(--syntax-type) !important;
+}
+
+.hljs-variable {
+    color: var(--syntax-variable) !important;
+}
+
+.hljs-title.class_ {
+    color: var(--syntax-class) !important;
+}
+
+.hljs-title.function_ {
+    color: var(--syntax-function) !important;
+}
+
+.hljs-params {
+    color: var(--syntax-variable) !important;
+}
+
+.hljs-attr {
+    color: var(--syntax-variable) !important;
+}
+
+.hljs-literal {
+    color: var(--syntax-keyword) !important;
+}
+
+.hljs-preprocessor,
+.hljs-meta {
+    color: var(--accent-purple) !important;
+}
+
+/* ==================== Terminal Panel ==================== */
+.terminal-panel {
+    display: flex;
+    flex-direction: column;
+    height: 200px;
+    min-height: 100px;
+    max-height: 60vh;
+    background-color: var(--bg-editor);
+    border-top: 1px solid var(--border-color);
+    flex-shrink: 0;
+}
+
+.terminal-resize-handle {
+    height: 4px;
+    background-color: var(--border-color);
+    cursor: ns-resize;
+    transition: background-color 0.15s;
+    flex-shrink: 0;
+}
+
+.terminal-resize-handle:hover {
+    background-color: var(--accent-blue);
+}
+
+.terminal-header {
+    background-color: var(--bg-sidebar);
+    border-bottom: 1px solid var(--border-color);
+    height: 30px;
+    flex-shrink: 0;
+}
+
+.terminal-header h3 {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--text-primary);
+}
+
+.terminal-actions {
+    display: flex;
+    gap: 4px;
+}
+
+.terminal-container {
+    flex: 1;
+    overflow: hidden;
+    padding: 4px;
+    min-height: 0;
+}
+
+.terminal-container .xterm {
+    height: 100%;
+}
+
+.terminal-container .xterm-viewport {
+    overflow-y: auto !important;
+}
+
+/* 터미널 토글 버튼 활성화 상태 */
+#toggleTerminal.active {
+    background-color: var(--accent-blue);
+    border-color: var(--accent-blue);
+    color: var(--text-white);
+}
+
+/* code-section 레이아웃 조정 */
+.code-section {
+    display: flex;
+    flex-direction: column;
+}
+
+.code-section .code-panel {
+    flex: 1;
+    min-height: 0;
+}
+
+/* ==================== Terminal Tabs ==================== */
+.terminal-tabs-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.terminal-tabs {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    overflow-x: auto;
+    flex: 1;
+    min-width: 0;
+    scrollbar-width: none;
+}
+
+.terminal-tabs::-webkit-scrollbar {
+    display: none;
+}
+
+.terminal-tab {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    background-color: transparent;
+    border: none;
+    border-radius: 4px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    font-size: 11px;
+    font-family: var(--font-ui);
+    white-space: nowrap;
+    transition: all 0.15s;
+    min-width: 0;
+}
+
+.terminal-tab:hover {
+    background-color: var(--bg-hover);
+    color: var(--text-primary);
+}
+
+.terminal-tab.active {
+    background-color: var(--bg-editor);
+    color: var(--text-primary);
+}
+
+.terminal-tab .tab-icon {
+    color: var(--accent-blue);
+    font-size: 10px;
+}
+
+.terminal-tab .tab-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100px;
+}
+
+.terminal-tab .tab-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    border: none;
+    background: transparent;
+    color: var(--text-inactive);
+    cursor: pointer;
+    border-radius: 3px;
+    font-size: 10px;
+    opacity: 0;
+    transition: all 0.15s;
+}
+
+.terminal-tab:hover .tab-close {
+    opacity: 1;
+}
+
+.terminal-tab .tab-close:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: var(--text-primary);
+}
+
+.terminal-add-btn {
+    flex-shrink: 0;
+    padding: 4px 6px !important;
+    font-size: 10px !important;
+}
+
+.terminal-add-btn:hover {
+    background-color: var(--accent-blue) !important;
+    color: var(--text-white) !important;
+}
+
+/* Terminal Containers */
+.terminal-containers {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    min-height: 0;
+}
+
+.terminal-instance {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: none;
+    padding: 4px;
+}
+
+.terminal-instance.active {
+    display: block;
+}
+
+.terminal-instance .xterm {
+    height: 100%;
+}
+
+.terminal-instance .xterm-viewport {
+    overflow-y: auto !important;
+}
+
+/* ==================== SDD Generator Styles ==================== */
+.btn-success {
+    background-color: var(--accent-green);
+    border-color: var(--accent-green);
+    color: #1e1e1e;
+}
+
+.btn-success:hover {
+    background-color: #5fd9c3;
+    border-color: #5fd9c3;
+}
+
+.modal-lg {
+    width: 700px;
+    max-width: 90%;
+    max-height: 85vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.modal-lg .modal-body {
+    flex: 1;
+    overflow-y: auto;
+}
+
+.sdd-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+}
+
+.form-group label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+}
+
+.form-group label i {
+    color: var(--accent-blue);
+}
+
+.form-help {
+    font-size: 11px;
+    color: var(--text-secondary);
+    margin: 0;
+    padding: 0;
+}
+
+.form-group input[type="text"] {
+    padding: 8px 12px;
+    background-color: var(--bg-input);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    color: var(--text-primary);
+    font-size: 13px;
+    font-family: var(--font-ui);
+}
+
+.form-group input[type="text"]:focus {
+    outline: none;
+    border-color: var(--accent-blue);
+}
+
+.sdd-folder-list,
+.sdd-file-list {
+    background-color: var(--bg-editor);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    max-height: 180px;
+    overflow-y: auto;
+    padding: var(--spacing-xs);
+}
+
+.sdd-folder-item,
+.sdd-file-item {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    padding: 6px 10px;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: background-color 0.1s;
+    font-size: 12px;
+}
+
+.sdd-folder-item:hover,
+.sdd-file-item:hover {
+    background-color: var(--bg-hover);
+}
+
+.sdd-folder-item.selected {
+    background-color: var(--bg-selected);
+    color: var(--text-white);
+}
+
+.sdd-folder-item i,
+.sdd-file-item i {
+    color: var(--accent-yellow);
+    width: 16px;
+    text-align: center;
+}
+
+.sdd-file-item input[type="checkbox"] {
+    accent-color: var(--accent-blue);
+}
+
+.sdd-file-item .file-name {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sdd-file-item .file-stats {
+    font-size: 10px;
+    color: var(--text-secondary);
+    display: flex;
+    gap: var(--spacing-sm);
+}
+
+.sdd-file-item .file-stats span {
+    padding: 2px 6px;
+    background-color: rgba(0, 0, 0, 0.3);
+    border-radius: 3px;
+}
+
+.sdd-file-actions {
+    display: flex;
+    gap: var(--spacing-xs);
+    margin-bottom: var(--spacing-xs);
+}
+
+.sdd-summary {
+    display: flex;
+    gap: var(--spacing-lg);
+    padding: var(--spacing-sm) var(--spacing-md);
+    background-color: var(--bg-editor);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    font-size: 12px;
+}
+
+.sdd-summary span {
+    color: var(--text-secondary);
+}
+
+.sdd-summary strong {
+    color: var(--accent-blue);
+    font-weight: 600;
+}
+
+.modal-footer {
+    display: flex;
+    gap: var(--spacing-sm);
+    justify-content: flex-end;
+}

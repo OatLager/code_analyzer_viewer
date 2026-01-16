@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code Analyzer Viewer</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <!-- VS Code Dark+ 테마 기반 하이라이트 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/vs2015.min.css">
+    <!-- 아이콘 폰트 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- xterm.js 터미널 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/xterm@5.3.0/css/xterm.css">
+    <style>
+        /* 파일 아이콘 색상 */
+        .file-icon-cpp { color: #519aba; }
+        .file-icon-c { color: #519aba; }
+        .file-icon-h { color: #a074c4; }
+        .file-icon-hpp { color: #a074c4; }
+        .file-icon-py { color: #ffca28; }
+        .file-icon-json { color: #cbcb41; }
+        .file-icon-md { color: #519aba; }
+        .file-icon-txt { color: #858585; }
+        .file-icon-folder { color: #dcb67a; }
+        .file-icon-folder-open { color: #dcb67a; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 헤더 / 타이틀바 -->
+        <header class="header">
+            <h1>Code Analyzer Viewer</h1>
+            <div class="project-selector">
+                <input type="text" id="projectPath" placeholder="프로젝트 경로를 입력하세요..." />
+                <button id="loadProject" class="btn btn-primary">
+                    <i class="fas fa-folder-open"></i> 프로젝트 로드
+                </button>
+                <button id="generateSDD" class="btn btn-success" title="SDD 한글 문서 생성">
+                    <i class="fas fa-file-word"></i> SDD 문서 생성
+                </button>
+                <span id="projectStatus" class="status"></span>
+            </div>
+        </header>
+
+        <!-- 메인 컨텐츠 -->
+        <main class="main-content">
+            <!-- 좌측: 파일 탐색기 -->
+            <aside class="sidebar">
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3><i class="fas fa-sitemap"></i> Explorer</h3>
+                    </div>
+                    <div class="panel-content">
+                        <div id="fileTree" class="file-tree"></div>
+                    </div>
+                </div>
+
+                <!-- 분석 목록 -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3><i class="fas fa-list-ul"></i> Outline</h3>
+                        <div class="tabs">
+                            <button class="tab active" data-tab="functions">Functions</button>
+                            <button class="tab" data-tab="variables">Variables</button>
+                        </div>
+                    </div>
+                    <div class="panel-content">
+                        <div id="functionsList" class="analysis-list active"></div>
+                        <div id="variablesList" class="analysis-list"></div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- 중앙: 코드 에디터 영역 -->
+            <section class="code-section">
+                <div class="panel code-panel">
+                    <div class="panel-header">
+                        <h3 id="currentFile"><i class="fas fa-code"></i> Select a file to view</h3>
+                        <div class="toolbar">
+                            <button id="analyzeFunc" class="btn btn-sm" title="Analyze Functions">
+                                <i class="fas fa-cogs"></i> Functions
+                            </button>
+                            <button id="analyzeVar" class="btn btn-sm" title="Analyze Variables">
+                                <i class="fas fa-database"></i> Variables
+                            </button>
+                            <button id="analyzeAll" class="btn btn-sm btn-primary" title="Analyze All">
+                                <i class="fas fa-magic"></i> Analyze All
+                            </button>
+                            <button id="toggleTerminal" class="btn btn-sm" title="Toggle Terminal (Ctrl+`)">
+                                <i class="fas fa-terminal"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="panel-content code-container">
+                        <div id="lineNumbers" class="line-numbers"></div>
+                        <pre id="codeViewer" class="code-viewer"><code class="placeholder">Select a file from the explorer...</code></pre>
+                    </div>
+                    <div class="panel-footer">
+                        <span id="selectionInfo"><i class="fas fa-mouse-pointer"></i> No selection</span>
+                        <span id="fileInfo"></span>
+                    </div>
+                </div>
+
+                <!-- 터미널 패널 -->
+                <div id="terminalPanel" class="terminal-panel" style="display: none;">
+                    <div class="terminal-resize-handle"></div>
+                    <div class="panel-header terminal-header">
+                        <div class="terminal-tabs-wrapper">
+                            <div id="terminalTabs" class="terminal-tabs">
+                                <!-- 터미널 탭들이 동적으로 추가됨 -->
+                            </div>
+                            <button id="terminalAdd" class="btn btn-sm terminal-add-btn" title="New Terminal (Ctrl+Shift+`)">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                        <div class="terminal-actions">
+                            <button id="terminalClear" class="btn btn-sm" title="Clear Terminal">
+                                <i class="fas fa-eraser"></i>
+                            </button>
+                            <button id="terminalCloseAll" class="btn btn-sm" title="Close All Terminals">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="terminalContainers" class="terminal-containers">
+                        <!-- 터미널 컨테이너들이 동적으로 추가됨 -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- 우측: 분석 결과 패널 -->
+            <aside class="analysis-panel">
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3><i class="fas fa-info-circle"></i> Details</h3>
+                        <button id="closeAnalysis" class="btn btn-sm"><i class="fas fa-times"></i></button>
+                    </div>
+                    <div class="panel-content">
+                        <div id="analysisResult" class="analysis-result">
+                            <p class="placeholder">Select a function or variable to view details...</p>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </main>
+
+        <!-- SDD 문서 생성 모달 -->
+        <div id="sddModal" class="modal">
+            <div class="modal-content modal-lg">
+                <div class="modal-header">
+                    <h3><i class="fas fa-file-word"></i> SDD 한글 문서 생성</h3>
+                    <button class="close-modal" onclick="closeSddModal()"><i class="fas fa-times"></i></button>
+                </div>
+                <div class="modal-body">
+                    <div class="sdd-form">
+                        <div class="form-group">
+                            <label><i class="fas fa-file-signature"></i> 문서 제목</label>
+                            <input type="text" id="sddTitle" placeholder="예: Commander 모듈 SDD" value="SDD_문서" />
+                        </div>
+
+                        <div class="form-group">
+                            <label><i class="fas fa-folder-tree"></i> 분석 폴더 선택</label>
+                            <p class="form-help">description 폴더가 있는 모듈/폴더를 선택하세요.</p>
+                            <div id="sddFolderList" class="sdd-folder-list">
+                                <p class="placeholder">프로젝트를 먼저 로드하세요...</p>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label><i class="fas fa-file-code"></i> 포함할 코드 파일</label>
+                            <div class="sdd-file-actions">
+                                <button class="btn btn-sm" onclick="selectAllSddFiles()">전체 선택</button>
+                                <button class="btn btn-sm" onclick="deselectAllSddFiles()">전체 해제</button>
+                            </div>
+                            <div id="sddFileList" class="sdd-file-list">
+                                <p class="placeholder">폴더를 선택하면 분석된 파일 목록이 표시됩니다.</p>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label><i class="fas fa-info-circle"></i> 선택된 항목 요약</label>
+                            <div id="sddSummary" class="sdd-summary">
+                                <span>선택된 파일: <strong id="sddFileCount">0</strong>개</span>
+                                <span>함수: <strong id="sddFuncCount">0</strong>개</span>
+                                <span>변수: <strong id="sddVarCount">0</strong>개</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn" onclick="closeSddModal()">취소</button>
+                    <button class="btn btn-primary" id="exportSddJson" onclick="exportSddData()">
+                        <i class="fas fa-download"></i> JSON 내보내기
+                    </button>
+                    <button class="btn btn-success" id="downloadSddScript" onclick="downloadSddScript()">
+                        <i class="fas fa-file-code"></i> 생성 스크립트 다운로드
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 분석 명령어 모달 -->
+        <div id="commandModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3><i class="fas fa-terminal"></i> Analysis Commands</h3>
+                    <button class="close-modal"><i class="fas fa-times"></i></button>
+                </div>
+                <div class="modal-body">
+                    <p>Run the following commands in Claude Code:</p>
+                    <div id="commandList" class="command-list"></div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-primary copy-commands">
+                        <i class="fas fa-copy"></i> Copy to Clipboard
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/cpp.min.js"></script>
+    <!-- xterm.js 터미널 -->
+    <script src="https://cdn.jsdelivr.net/npm/xterm@5.3.0/lib/xterm.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xterm-addon-fit@0.8.0/lib/xterm-addon-fit.min.js"></script>
+    <!-- Socket.IO -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.min.js"></script>
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
